@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Crop Recommendation - Location Based</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+        }
+
+        .mode-toggle {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 12px 30px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: transparent;
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            margin-bottom: 30px;
+        }
+
+        .form-section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: #2c3e50;
+            border-bottom: 3px solid #2ecc71;
+            padding-bottom: 10px;
+        }
+
+        .location-mode {
+            display: block;
+        }
+
+        .location-mode.hidden {
+            display: none;
+        }
+
+        .location-input {
+            margin-bottom: 25px;
+        }
+
+        .location-input label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+
+        .state-select, .climate-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+
+        .state-select:focus, .climate-input:focus {
+            outline: none;
+            border-color: #2ecc71;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.1);
+        }
+
+        .climate-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .climate-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .climate-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+
+        .info-badge {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            color: #1565c0;
+            font-size: 0.95rem;
+        }
+
+        .info-badge strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .manual-form {
+            display: none;
+        }
+
+        .manual-form.active {
+            display: block;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2ecc71;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.1);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            background: white;
+            border-radius: 15px;
+            padding: 60px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            margin-bottom: 30px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #e1e8ed;
+            border-top: 4px solid #2ecc71;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            margin-bottom: 30px;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .recommended-crop {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #2ecc71;
+            margin: 20px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .confidence {
+            font-size: 1.3rem;
+            color: #7f8c8d;
+        }
+
+        .confidence span {
+            color: #2ecc71;
+            font-weight: 700;
+        }
+
+        .soil-params {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin: 25px 0;
+        }
+
+        .soil-params h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .params-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .param-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid #2ecc71;
+        }
+
+        .param-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+
+        .param-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .top-recommendations {
+            margin-top: 30px;
+        }
+
+        .top-recommendations h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .rec-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #2ecc71;
+        }
+
+        .rec-item:nth-child(2) {
+            border-left-color: #3498db;
+        }
+
+        .rec-item:nth-child(3) {
+            border-left-color: #f39c12;
+        }
+
+        .rec-crop {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #2c3e50;
+        }
+
+        .rec-prob {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #2ecc71;
+        }
+
+        .error {
+            display: none;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        .location-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .recommended-crop {
+                font-size: 2rem;
+            }
+
+            .form-grid, .params-grid, .climate-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌾 Smart Crop Recommendation</h1>
+            <p>AI-powered crop suggestions based on your location and climate</p>
+        </div>
+
+        <div class="mode-toggle">
+            <button class="mode-btn active" onclick="switchMode('location')">
+                📍 By Location (Quick)
+            </button>
+            <button class="mode-btn" onclick="switchMode('manual')">
+                ⚙️ Manual Parameters
+            </button>
+        </div>
+
+        <div class="form-section">
+            <div id="locationMode" class="location-mode">
+                <h2>Select Your State & Enter Climate Data</h2>
+                
+                <div class="info-badge">
+                    <strong>ℹ️ How it works:</strong>
+                    We'll use soil data (N, P, K, pH) for your state. You just need to provide current climate conditions!
+                </div>
+
+                <div class="location-input">
+                    <label for="stateSelect">Choose your state in India:</label>
+                    <select id="stateSelect" class="state-select">
+                        <option value="">-- Select State --</option>
+                    </select>
+                </div>
+
+                <div class="climate-inputs">
+                    <div class="climate-group">
+                        <label for="locTemperature">Temperature (°C)</label>
+                        <input type="number" id="locTemperature" class="climate-input" 
+                               step="0.01" min="0" max="50" placeholder="e.g., 25.5" required>
+                    </div>
+                    <div class="climate-group">
+                        <label for="locHumidity">Humidity (%)</label>
+                        <input type="number" id="locHumidity" class="climate-input" 
+                               step="0.01" min="0" max="100" placeholder="e.g., 68" required>
+                    </div>
+                    <div class="climate-group">
+                        <label for="locRainfall">Rainfall (mm)</label>
+                        <input type="number" id="locRainfall" class="climate-input" 
+                               step="0.01" min="0" max="500" placeholder="e.g., 120" required>
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="predictByLocation()" style="margin-top: 25px;">
+                    Get Crop Recommendation
+                </button>
+            </div>
+
+            <div id="manualMode" class="manual-form">
+                <h2>Enter All Soil & Climate Parameters</h2>
+                <form id="manualForm" onsubmit="predictManual(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nitrogen (N) - kg/ha</label>
+                            <input type="number" id="N" step="0.01" min="0" max="200" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phosphorus (P) - kg/ha</label>
+                            <input type="number" id="P" step="0.01" min="0" max="200" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Potassium (K) - kg/ha</label>
+                            <input type="number" id="K" step="0.01" min="0" max="200" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Temperature - °C</label>
+                            <input type="number" id="temperature" step="0.01" min="0" max="50" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Humidity - %</label>
+                            <input type="number" id="humidity" step="0.01" min="0" max="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label>pH Level</label>
+                            <input type="number" id="ph" step="0.01" min="0" max="14" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Rainfall - mm</label>
+                            <input type="number" id="rainfall" step="0.01" min="0" max="500" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Get Recommendation</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Analyzing data and predicting best crop...</p>
+        </div>
+
+        <div id="error" class="error"></div>
+
+        <div id="results" class="results">
+            <div class="result-header">
+                <div id="locationBadge" class="location-badge"></div>
+                <div class="recommended-crop" id="recommendedCrop"></div>
+                <div class="confidence">
+                    Confidence: <span id="confidence"></span>
+                </div>
+            </div>
+
+            <div class="soil-params" id="soilParams" style="display:none;">
+                <h3>📊 Parameters Used for Prediction</h3>
+                <div class="params-grid" id="paramsGrid"></div>
+            </div>
+
+            <div class="top-recommendations">
+                <h3>🏆 Top 3 Recommendations</h3>
+                <div id="topRecs"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000';
+        let currentMode = 'location';
+
+        // Load states on page load
+        document.addEventListener('DOMContentLoaded', loadStates);
+
+        async function loadStates() {
+            try {
+                const response = await fetch(`${API_URL}/states`);
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    const select = document.getElementById('stateSelect');
+                    result.data.states.forEach(state => {
+                        const option = document.createElement('option');
+                        option.value = state;
+                        option.textContent = state;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading states:', error);
+                showError('Failed to load states. Please ensure the Flask API is running.');
+            }
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            
+            // Update buttons
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Show/hide forms
+            if (mode === 'location') {
+                document.getElementById('locationMode').classList.remove('hidden');
+                document.getElementById('manualMode').classList.remove('active');
+            } else {
+                document.getElementById('locationMode').classList.add('hidden');
+                document.getElementById('manualMode').classList.add('active');
+            }
+            
+            // Hide results and errors
+            hideResults();
+            hideError();
+        }
+
+        async function predictByLocation() {
+            const state = document.getElementById('stateSelect').value;
+            const temperature = document.getElementById('locTemperature').value;
+            const humidity = document.getElementById('locHumidity').value;
+            const rainfall = document.getElementById('locRainfall').value;
+            
+            if (!state) {
+                showError('Please select a state');
+                return;
+            }
+            
+            if (!temperature || !humidity || !rainfall) {
+                showError('Please enter temperature, humidity, and rainfall');
+                return;
+            }
+            
+            showLoading();
+            hideError();
+            hideResults();
+            
+            try {
+                const response = await fetch(`${API_URL}/predict-by-location`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        state,
+                        temperature: parseFloat(temperature),
+                        humidity: parseFloat(humidity),
+                        rainfall: parseFloat(rainfall)
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    displayResults(result.data, true);
+                } else {
+                    showError(result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Failed to connect to the server. Ensure Flask API is running on port 5000.');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function predictManual(event) {
+            event.preventDefault();
+            
+            const data = {
+                N: parseFloat(document.getElementById('N').value),
+                P: parseFloat(document.getElementById('P').value),
+                K: parseFloat(document.getElementById('K').value),
+                temperature: parseFloat(document.getElementById('temperature').value),
+                humidity: parseFloat(document.getElementById('humidity').value),
+                ph: parseFloat(document.getElementById('ph').value),
+                rainfall: parseFloat(document.getElementById('rainfall').value)
+            };
+            
+            showLoading();
+            hideError();
+            hideResults();
+            
+            try {
+                const response = await fetch(`${API_URL}/predict`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    displayResults(result.data, false);
+                } else {
+                    showError(result.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Failed to connect to the server. Ensure Flask API is running on port 5000.');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function displayResults(data, isLocationBased) {
+            // Set crop name
+            document.getElementById('recommendedCrop').textContent = data.recommended_crop;
+            document.getElementById('confidence').textContent = data.confidence + '%';
+            
+            // Show location badge if location-based
+            const locationBadge = document.getElementById('locationBadge');
+            if (isLocationBased && data.state) {
+                locationBadge.textContent = `📍 ${data.state}`;
+                locationBadge.style.display = 'inline-block';
+            } else {
+                locationBadge.style.display = 'none';
+            }
+            
+            // Show soil parameters if available
+            if (data.soil_parameters_used) {
+                const paramsGrid = document.getElementById('paramsGrid');
+                paramsGrid.innerHTML = '';
+                
+                const params = [
+                    { label: 'Nitrogen (N)', value: data.soil_parameters_used.N, unit: 'kg/ha' },
+                    { label: 'Phosphorus (P)', value: data.soil_parameters_used.P, unit: 'kg/ha' },
+                    { label: 'Potassium (K)', value: data.soil_parameters_used.K, unit: 'kg/ha' },
+                    { label: 'Temperature', value: data.soil_parameters_used.temperature, unit: '°C' },
+                    { label: 'Humidity', value: data.soil_parameters_used.humidity, unit: '%' },
+                    { label: 'pH Level', value: data.soil_parameters_used.ph, unit: '' },
+                    { label: 'Rainfall', value: data.soil_parameters_used.rainfall, unit: 'mm' }
+                ];
+                
+                params.forEach(param => {
+                    const div = document.createElement('div');
+                    div.className = 'param-item';
+                    div.innerHTML = `
+                        <div class="param-label">${param.label}</div>
+                        <div class="param-value">${param.value} ${param.unit}</div>
+                    `;
+                    paramsGrid.appendChild(div);
+                });
+                
+                document.getElementById('soilParams').style.display = 'block';
+            } else if (data.input_parameters) {
+                // For manual mode
+                const paramsGrid = document.getElementById('paramsGrid');
+                paramsGrid.innerHTML = '';
+                
+                const params = [
+                    { label: 'Nitrogen (N)', value: data.input_parameters.N, unit: 'kg/ha' },
+                    { label: 'Phosphorus (P)', value: data.input_parameters.P, unit: 'kg/ha' },
+                    { label: 'Potassium (K)', value: data.input_parameters.K, unit: 'kg/ha' },
+                    { label: 'Temperature', value: data.input_parameters.temperature, unit: '°C' },
+                    { label: 'Humidity', value: data.input_parameters.humidity, unit: '%' },
+                    { label: 'pH Level', value: data.input_parameters.ph, unit: '' },
+                    { label: 'Rainfall', value: data.input_parameters.rainfall, unit: 'mm' }
+                ];
+                
+                params.forEach(param => {
+                    const div = document.createElement('div');
+                    div.className = 'param-item';
+                    div.innerHTML = `
+                        <div class="param-label">${param.label}</div>
+                        <div class="param-value">${param.value} ${param.unit}</div>
+                    `;
+                    paramsGrid.appendChild(div);
+                });
+                
+                document.getElementById('soilParams').style.display = 'block';
+            } else {
+                document.getElementById('soilParams').style.display = 'none';
+            }
+            
+            // Show top 3 recommendations
+            const topRecs = document.getElementById('topRecs');
+            topRecs.innerHTML = '';
+            
+            data.top_3_recommendations.forEach(rec => {
+                const div = document.createElement('div');
+                div.className = 'rec-item';
+                div.innerHTML = `
+                    <div class="rec-crop">${rec.crop}</div>
+                    <div class="rec-prob">${rec.probability.toFixed(2)}%</div>
+                `;
+                topRecs.appendChild(div);
+            });
+            
+            // Show results
+            document.getElementById('results').classList.add('active');
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function showLoading() {
+            document.getElementById('loading').classList.add('active');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('active');
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = '⚠️ ' + message;
+            errorDiv.classList.add('active');
+        }
+
+        function hideError() {
+            document.getElementById('error').classList.remove('active');
+        }
+
+        function hideResults() {
+            document.getElementById('results').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
