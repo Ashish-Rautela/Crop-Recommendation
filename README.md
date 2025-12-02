@@ -31,26 +31,60 @@ An AI-powered full-stack web application that predicts the best crop to cultivat
 │   └── crop_recommendation.csv # Dataset (Required)
 └── node_api/              # API Gateway & Database
     └── server.js          # Express server & MongoDB connection
+```
+# 🐍 Flask API Setup (Prediction Engine)
+This service loads the trained model and handles prediction requests from the Node.js server.
 
-🚀 Installation & SetupPrerequisitesPython 3.xNode.js & npmMongoDB (Running locally or via Atlas URI)1. Setup ML Backend & ModelFirst, generate the model file required for predictions.Bashcd ml_backend
-
-# Install dependencies
-pip install pandas scikit-learn numpy
-
-# Train the model (creates model.pkl)
-python model_train.py
-Note: Ensure crop_recommendation.csv is present in the ml_backend/ folder before training.2. Start Flask API ServiceThis service handles the actual crop prediction logic.Bashcd ../flask_api
+```bash
+# Navigate to the Flask API directory
+cd ../flask_api
 
 # Install dependencies
-pip install flask flask-cors numpy pickle-mixin
+pip install flask flask-cors numpy
 
-# Start the Flask server
+# Start the Flask Server
 python app.py
-Runs on: http://localhost:50003. Start Node.js API GatewayThis service manages the database and routes requests.Bashcd ../node_api
+Status: The Flask server will run on http://localhost:5000.
+```
+# 🌐 Node.js API Setup (Backend & Database)
+This is the main API gateway that communicates with the frontend, database, and Flask service.
 
-# Install dependencies
+```bash
+# Navigate to the Node API directory
+cd ../node_api
+
+# Install Node.js dependencies
 npm install express mongoose cors axios dotenv
 
-# Start the Node server
+# Start the Node Server
 node server.js
-Runs on: http://localhost:30004. Launch FrontendSimply open frontend/index.html in your web browser.Tip: Use a live server (like VS Code Live Server) to serve the HTML file to avoid CORS issues associated with opening local files directly.🔌 API DocumentationThe system uses Node.js (Port 3000) as the primary entry point for the frontend.MethodEndpointDescriptionPOST/api/predictManual prediction using full parameters.POST/api/predict-by-locationPrediction using State name + Climate data.GET/api/statesFetches list of supported Indian states.GET/api/statsReturns system usage statistics (total predictions, top crops).🛠️ Tech StackFrontend: HTML5, CSS3, Vanilla JavaScriptAPI Gateway: Node.js, Express.jsML Engine: Python, Flask, Scikit-learnDatabase: MongoDBData Processing: Pandas, NumPy
+```
+Status: The Node API will run on http://localhost:3000.
+Database: Ensure your MongoDB is running on mongodb://localhost:27017/crop_recommendation or update the connection string in server.js.
+
+# 💻 Frontend Setup (User Interface)
+The frontend is a static web application that connects to the Node.js API.
+
+Navigate to the frontend/ folder.
+
+Open index.html in your web browser.
+
+Recommended: Use a local development server (like VS Code's Live Server extension) to open index.html. This avoids CORS issues that can occur when opening HTML files directly from the file system.
+
+# 🔌 API Documentation
+The system uses Node.js (Port 3000) as the primary entry point for the frontend.
+```
+Method          Endpoint          
+POST            /api/predictManual   
+POST            /api/predict-by-location
+GET             /api/states
+GET             /api/stats
+```
+
+# 🛠️ Tech Stack
+
+#### Frontend: HTML5, CSS3, Vanilla JavaScript
+#### API Gateway: Node.js, Express.js
+#### ML Engine: Python, Flask, Scikit-learn
+#### Database: MongoDB
+#### Data Processing: Pandas, NumPy
